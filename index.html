@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tablero semanal de avance físico y valorizado de obra.">
+  <title>PROYECTO ACTUALIZADO | Centro de Salud San Marcos</title>
+  <style>
+    :root {
+      --emerald: #047857;
+      --emerald-dark: #065f46;
+      --emerald-soft: #d1fae5;
+      --slate-950: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --surface: #ffffff;
+      --background: #f8fafc;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-line: #fcd34d;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-line: #fca5a5;
+      --radius: 12px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--slate-800);
+      background: var(--background);
+      font-family: inherit;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(1600px, 100%);
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .project-name {
+      margin: 0 0 7px;
+      color: var(--emerald-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--slate-950);
+      font-size: clamp(1.55rem, 2.8vw, 2.3rem);
+      line-height: 1.12;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--slate-600);
+      font-size: 1rem;
+    }
+
+    .cutoff {
+      flex: 0 0 auto;
+      padding: 10px 13px;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      color: var(--slate-800);
+      background: var(--surface);
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 0 0 22px;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .project-meta span {
+      padding: 12px 16px;
+      border-right: 1px solid var(--slate-200);
+      color: var(--slate-600);
+      font-size: 0.83rem;
+    }
+
+    .project-meta strong {
+      color: var(--slate-800);
+      font-weight: 800;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .filter-label {
+      margin: 0;
+      color: var(--slate-600);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filters button {
+      min-height: 39px;
+      padding: 0 14px;
+      border: 1px solid var(--slate-300);
+      border-radius: 7px;
+      color: var(--slate-600);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .filters button:hover { border-color: var(--emerald); color: var(--emerald-dark); }
+
+    .filters button[aria-pressed="true"] {
+      border-color: var(--emerald);
+      color: #fff;
+      background: var(--emerald);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .metric {
+      min-height: 140px;
+      padding: 18px;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .metric--executed { border-top: 4px solid var(--emerald); }
+    .metric--gap { border-top: 4px solid var(--amber); }
+    .metric--money { border-top: 4px solid var(--slate-800); }
+
+    .metric-label {
+      margin: 0;
+      color: var(--slate-600);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .metric-value {
+      margin: 10px 0 0;
+      color: var(--slate-950);
+      font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric--executed .metric-value { color: var(--emerald-dark); }
+    .metric--gap .metric-value { color: var(--amber); }
+    .metric--money .metric-value { font-size: clamp(1.32rem, 2vw, 1.85rem); }
+
+    .metric-note {
+      margin: 9px 0 0;
+      color: var(--slate-600);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(360px, 0.7fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--slate-950);
+      font-size: 1.06rem;
+    }
+
+    .panel-subtitle {
+      margin: 5px 0 0;
+      color: var(--slate-600);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .alert-legend,
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      color: var(--slate-600);
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    .alert-legend span,
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--slate-400);
+    }
+
+    .swatch--amber { background: var(--amber); }
+    .swatch--red { background: var(--red); }
+    .swatch--planned { background: var(--slate-800); }
+    .swatch--executed { background: var(--emerald); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      min-width: 1280px;
+      border-collapse: collapse;
+    }
+
+    thead { background: var(--slate-100); }
+
+    th {
+      padding: 11px 12px;
+      color: var(--slate-600);
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.045em;
+      text-align: left;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    th.number, td.number { text-align: right; }
+
+    td {
+      padding: 13px 12px;
+      border-top: 1px solid var(--slate-200);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      vertical-align: top;
+    }
+
+    td.partida {
+      min-width: 170px;
+      color: var(--slate-950);
+      font-weight: 800;
+    }
+
+    td.unit { color: var(--slate-600); text-align: center; }
+    td.number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.responsable { color: var(--slate-800); font-weight: 700; white-space: nowrap; }
+    td.causa { min-width: 195px; color: var(--slate-600); }
+
+    tr.warning { background: var(--amber-bg); }
+    tr.critical { background: var(--red-bg); }
+    tr.warning td { border-top-color: var(--amber-line); }
+    tr.critical td { border-top-color: var(--red-line); }
+
+    .route-critical {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 5px;
+      border: 1px solid var(--emerald);
+      border-radius: 3px;
+      color: var(--emerald-dark);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .gap { font-weight: 800; }
+    .gap--normal { color: var(--slate-600); }
+    .gap--warning { color: var(--amber); }
+    .gap--critical { color: var(--red); }
+
+    .empty {
+      padding: 34px 20px;
+      color: var(--slate-600);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .curve-body { padding: 18px 20px 20px; }
+
+    .curve {
+      display: block;
+      width: 100%;
+      min-width: 330px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .data-note {
+      margin: 13px 0 0;
+      padding: 10px 11px;
+      border-left: 3px solid var(--slate-400);
+      color: var(--slate-600);
+      background: var(--slate-100);
+      font-size: 0.76rem;
+      line-height: 1.42;
+    }
+
+    .method-note {
+      margin: 16px 0 0;
+      color: var(--slate-600);
+      font-size: 0.77rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1140px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .app { padding: 17px; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .cutoff { align-self: flex-start; }
+      .project-meta { display: block; }
+      .project-meta span { display: block; border-right: 0; border-bottom: 1px solid var(--slate-200); }
+      .project-meta span:last-child { border-bottom: 0; }
+      .filter-bar { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .filters { width: 100%; }
+      .filters button { flex: 1 1 150px; }
+      .summary-grid { grid-template-columns: 1fr; gap: 10px; }
+      .metric { min-height: auto; padding: 16px; }
+      .panel-header { align-items: flex-start; flex-direction: column; padding: 16px; }
+      .alert-legend, .chart-legend { justify-content: flex-start; white-space: normal; }
+      .curve-body { overflow-x: auto; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="project-name">PROYECTO ACTUALIZADO</p>
+        <h1>Control semanal de avance</h1>
+        <p class="subtitle">Centro de Salud San Marcos · Contrato 018-2026-MDSM</p>
+      </div>
+      <div class="cutoff">Fecha de corte: 04/08/2026</div>
+    </header>
+
+    <div class="project-meta" aria-label="Datos generales de la obra">
+      <span><strong>Inicio contractual:</strong> 05/05/2026</span>
+      <span><strong>Plazo:</strong> 180 días calendario</span>
+      <span><strong>Base de cálculo:</strong> montos contractuales</span>
+    </div>
+
+    <section class="filter-bar" aria-label="Filtros de partidas">
+      <p class="filter-label" id="scopeLabel">Mostrando 8 partidas</p>
+      <div class="filters" role="group" aria-label="Seleccionar filtro">
+        <button type="button" data-filter="all" aria-pressed="true">Todas</button>
+        <button type="button" data-filter="delayed" aria-pressed="false">Atrasadas &gt; 10 pp</button>
+        <button type="button" data-filter="critical" aria-pressed="false">Ruta crítica</button>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Resumen ponderado del filtro seleccionado">
+      <article class="metric">
+        <p class="metric-label">Avance programado</p>
+        <p class="metric-value" id="plannedTotal">—</p>
+        <p class="metric-note">Ponderado por monto contractual</p>
+      </article>
+      <article class="metric metric--executed">
+        <p class="metric-label">Avance ejecutado</p>
+        <p class="metric-value" id="executedTotal">—</p>
+        <p class="metric-note">Valorizado al corte</p>
+      </article>
+      <article class="metric metric--gap">
+        <p class="metric-label">Brecha</p>
+        <p class="metric-value" id="gapTotal">—</p>
+        <p class="metric-note">Programado menos ejecutado</p>
+      </article>
+      <article class="metric metric--money">
+        <p class="metric-label">Monto valorizado</p>
+        <p class="metric-value" id="valuedTotal">—</p>
+        <p class="metric-note" id="valuedNote">—</p>
+      </article>
+    </section>
+
+    <section class="content-grid" aria-label="Detalle del avance de obra">
+      <article class="panel">
+        <header class="panel-header">
+          <div>
+            <h2>Partidas al corte</h2>
+            <p class="panel-subtitle">El avance muestra programado / ejecutado; la brecha se expresa en puntos porcentuales.</p>
+          </div>
+          <div class="alert-legend" aria-label="Leyenda de alertas">
+            <span><i class="swatch swatch--amber"></i>Brecha &gt; 10 pp</span>
+            <span><i class="swatch swatch--red"></i>Brecha &gt; 20 pp</span>
+          </div>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Partida</th>
+                <th scope="col">Unidad</th>
+                <th scope="col" class="number">Metrado ejecutado / contractual</th>
+                <th scope="col" class="number">Avance prog. / ejec.</th>
+                <th scope="col" class="number">Brecha</th>
+                <th scope="col" class="number">Días atraso</th>
+                <th scope="col" class="number">Monto valorizado</th>
+                <th scope="col">Responsable</th>
+                <th scope="col">Causa del atraso</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="emptyTable" hidden>No hay partidas para el filtro seleccionado.</p>
+      </article>
+
+      <article class="panel">
+        <header class="panel-header">
+          <div>
+            <h2>Curva S acumulada</h2>
+            <p class="panel-subtitle">Programado acumulado y ejecución valorizada al corte.</p>
+          </div>
+          <div class="chart-legend" aria-label="Leyenda de la curva">
+            <span><i class="swatch swatch--planned"></i>Programado</span>
+            <span><i class="swatch swatch--executed"></i>Ejecutado al corte</span>
+          </div>
+        </header>
+        <div class="curve-body">
+          <svg class="curve" id="curveSvg" viewBox="0 0 560 330" role="img" aria-label="Curva S acumulada"></svg>
+          <p class="data-note">No se proporcionaron avances ejecutados históricos. Para no inventarlos, la ejecución se representa como un punto valorizado a la fecha de corte, no como una curva histórica.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="method-note">El avance programado de cada partida se calcula linealmente entre sus fechas programadas y se limita a 100%. Los días de atraso se calculan solo cuando existe brecha positiva: brecha × duración programada, redondeado. Los totales se ponderan por monto contractual, no por promedio simple.</p>
+  </main>
+
+  <script>
+    const fechaCorteTexto = '04/08/2026';
+    const fechaCorte = parseDate(fechaCorteTexto);
+
+    const partidas = [
+      { nombre: 'Obras provisionales', unidad: 'glb', contractual: 1, ejecutado: 1, precio: 48500, inicio: '05/05/2026', fin: '20/05/2026', responsable: 'Residencia', rutaCritica: false, causa: 'ninguna' },
+      { nombre: 'Movimiento de tierras', unidad: 'm3', contractual: 4820, ejecutado: 4627, precio: 38.90, inicio: '18/05/2026', fin: '12/06/2026', responsable: 'Producción', rutaCritica: false, causa: 'lluvias en la primera quincena' },
+      { nombre: 'Concreto en zapatas', unidad: 'm3', contractual: 386.5, ejecutado: 340.1, precio: 412.60, inicio: '08/06/2026', fin: '04/07/2026', responsable: 'Producción', rutaCritica: true, causa: 'demora del segundo lote de acero' },
+      { nombre: 'Concreto en columnas', unidad: 'm3', contractual: 214.8, ejecutado: 131, precio: 468.20, inicio: '28/06/2026', fin: '08/08/2026', responsable: 'Producción', rutaCritica: true, causa: 'rendimiento de encofrado bajo lo previsto' },
+      { nombre: 'Concreto en vigas y losas', unidad: 'm3', contractual: 512.3, ejecutado: 153.7, precio: 445.80, inicio: '20/07/2026', fin: '12/09/2026', responsable: 'Producción', rutaCritica: true, causa: 'depende del avance de columnas' },
+      { nombre: 'Albañilería', unidad: 'm2', contractual: 3140, ejecutado: 376.8, precio: 62.40, inicio: '10/08/2026', fin: '30/09/2026', responsable: 'Producción', rutaCritica: false, causa: 'cuadrilla adelantada, la partida aún no entra en ventana' },
+      { nombre: 'Instalaciones sanitarias', unidad: 'glb', contractual: 1, ejecutado: 0.18, precio: 186400, inicio: '01/08/2026', fin: '15/10/2026', responsable: 'Subcontrata', rutaCritica: false, causa: 'subcontratista con dos frentes en paralelo' },
+      { nombre: 'Instalaciones eléctricas', unidad: 'glb', contractual: 1, ejecutado: 0.09, precio: 214900, inicio: '01/08/2026', fin: '20/10/2026', responsable: 'Subcontrata', rutaCritica: false, causa: 'falta aprobación de planos de detalle' }
+    ];
+
+    function parseDate(value) {
+      const parts = value.split('/').map(Number);
+      return new Date(parts[2], parts[1] - 1, parts[0]);
+    }
+
+    function daysBetween(start, end) {
+      const millisecondsPerDay = 24 * 60 * 60 * 1000;
+      return Math.round((end - start) / millisecondsPerDay);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function scheduledProgress(partida, date) {
+      const evaluationDate = date || fechaCorte;
+      const start = parseDate(partida.inicio);
+      const end = parseDate(partida.fin);
+      const duration = daysBetween(start, end);
+      if (evaluationDate <= start) return 0;
+      if (evaluationDate >= end) return 100;
+      return clamp((daysBetween(start, evaluationDate) / duration) * 100, 0, 100);
+    }
+
+    function enrichPartida(partida) {
+      const inicio = parseDate(partida.inicio);
+      const fin = parseDate(partida.fin);
+      const duration = daysBetween(inicio, fin);
+      const programado = scheduledProgress(partida);
+      const avanceEjecutado = (partida.ejecutado / partida.contractual) * 100;
+      const brecha = programado - avanceEjecutado;
+      const montoContractual = partida.contractual * partida.precio;
+      const montoValorizado = partida.ejecutado * partida.precio;
+      const diasAtraso = Math.round(Math.max(0, brecha / 100) * duration);
+      return Object.assign({}, partida, {
+        duration: duration,
+        programado: programado,
+        avanceEjecutado: avanceEjecutado,
+        brecha: brecha,
+        montoContractual: montoContractual,
+        montoValorizado: montoValorizado,
+        diasAtraso: diasAtraso
+      });
+    }
+
+    const datos = partidas.map(enrichPartida);
+    const tableBody = document.getElementById('tableBody');
+    const emptyTable = document.getElementById('emptyTable');
+    const curveSvg = document.getElementById('curveSvg');
+    const scopeLabel = document.getElementById('scopeLabel');
+    const filterButtons = document.querySelectorAll('[data-filter]');
+    const quantityFormat = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const moneyFormat = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function formatQuantity(value) {
+      return quantityFormat.format(value);
+    }
+
+    function formatPercent(value) {
+      return value.toFixed(2) + '%';
+    }
+
+    function formatMoney(value) {
+      return 'S/ ' + moneyFormat.format(value);
+    }
+
+    function getAlertStatus(brecha) {
+      if (brecha > 20) return 'critical';
+      if (brecha > 10) return 'warning';
+      return 'normal';
+    }
+
+    function calculateSummary(items) {
+      const contrato = items.reduce(function (sum, item) { return sum + item.montoContractual; }, 0);
+      const valorizado = items.reduce(function (sum, item) { return sum + item.montoValorizado; }, 0);
+      const programadoMonto = items.reduce(function (sum, item) {
+        return sum + item.montoContractual * (item.programado / 100);
+      }, 0);
+      const programado = contrato ? (programadoMonto / contrato) * 100 : 0;
+      const ejecutado = contrato ? (valorizado / contrato) * 100 : 0;
+      return { contrato: contrato, valorizado: valorizado, programado: programado, ejecutado: ejecutado, brecha: programado - ejecutado };
+    }
+
+    function gapText(value) {
+      return (value >= 0 ? '' : '−') + formatPercent(Math.abs(value)).replace('%', ' pp');
+    }
+
+    function renderSummary(summary) {
+      document.getElementById('plannedTotal').textContent = formatPercent(summary.programado);
+      document.getElementById('executedTotal').textContent = formatPercent(summary.ejecutado);
+      document.getElementById('gapTotal').textContent = gapText(summary.brecha);
+      document.getElementById('valuedTotal').textContent = formatMoney(summary.valorizado);
+      document.getElementById('valuedNote').textContent = formatPercent(summary.ejecutado) + ' del monto contractual seleccionado (' + formatMoney(summary.contrato) + ')';
+    }
+
+    function renderTable(items) {
+      tableBody.replaceChildren();
+      emptyTable.hidden = items.length !== 0;
+
+      items.forEach(function (item) {
+        const status = getAlertStatus(item.brecha);
+        const routeLabel = item.rutaCritica ? '<span class="route-critical">Ruta crítica</span>' : '';
+        const row = document.createElement('tr');
+        if (status !== 'normal') row.className = status;
+        row.innerHTML =
+          '<td class="partida">' + item.nombre + routeLabel + '</td>' +
+          '<td class="unit">' + item.unidad + '</td>' +
+          '<td class="number">' + formatQuantity(item.ejecutado) + ' / ' + formatQuantity(item.contractual) + '</td>' +
+          '<td class="number">' + formatPercent(item.programado) + ' / ' + formatPercent(item.avanceEjecutado) + '</td>' +
+          '<td class="number gap gap--' + status + '">' + gapText(item.brecha) + '</td>' +
+          '<td class="number">' + item.diasAtraso + '</td>' +
+          '<td class="number">' + formatMoney(item.montoValorizado) + '</td>' +
+          '<td class="responsable">' + item.responsable + '</td>' +
+          '<td class="causa">' + item.causa + '</td>';
+        tableBody.appendChild(row);
+      });
+    }
+
+    function svgElement(name, attributes) {
+      const element = document.createElementNS(curveSvg.namespaceURI, name);
+      Object.entries(attributes || {}).forEach(function (entry) {
+        element.setAttribute(entry[0], entry[1]);
+      });
+      return element;
+    }
+
+    function addSvgText(parent, value, x, y, attributes) {
+      const text = svgElement('text', Object.assign({ x: x, y: y }, attributes || {}));
+      text.textContent = value;
+      parent.appendChild(text);
+      return text;
+    }
+
+    function renderCurve(items, summary) {
+      curveSvg.replaceChildren();
+      if (!items.length) return;
+
+      const chart = { left: 48, top: 18, width: 474, height: 238 };
+      const allStarts = datos.map(function (item) { return parseDate(item.inicio); });
+      const allEnds = datos.map(function (item) { return parseDate(item.fin); });
+      const start = new Date(Math.min.apply(null, allStarts));
+      const end = new Date(Math.max.apply(null, allEnds));
+      const span = daysBetween(start, end);
+      const x = function (date) { return chart.left + (daysBetween(start, date) / span) * chart.width; };
+      const y = function (value) { return chart.top + chart.height - (value / 100) * chart.height; };
+
+      const grid = svgElement('g', { stroke: '#e2e8f0', 'stroke-width': '1' });
+      [0, 25, 50, 75, 100].forEach(function (value) {
+        grid.appendChild(svgElement('line', { x1: chart.left, y1: y(value), x2: chart.left + chart.width, y2: y(value) }));
+        addSvgText(grid, value + '%', chart.left - 8, y(value) + 4, { fill: '#64748b', 'font-size': '10', 'text-anchor': 'end' });
+      });
+      curveSvg.appendChild(grid);
+
+      const axis = svgElement('g', { stroke: '#94a3b8', 'stroke-width': '1' });
+      axis.appendChild(svgElement('line', { x1: chart.left, y1: chart.top, x2: chart.left, y2: chart.top + chart.height }));
+      axis.appendChild(svgElement('line', { x1: chart.left, y1: chart.top + chart.height, x2: chart.left + chart.width, y2: chart.top + chart.height }));
+      curveSvg.appendChild(axis);
+
+      const points = [];
+      for (let day = 0; day <= span; day += 1) {
+        const date = new Date(start);
+        date.setDate(start.getDate() + day);
+        const plannedAmount = items.reduce(function (sum, item) {
+          return sum + item.montoContractual * (scheduledProgress(item, date) / 100);
+        }, 0);
+        const plannedPercent = summary.contrato ? (plannedAmount / summary.contrato) * 100 : 0;
+        points.push(x(date).toFixed(2) + ',' + y(plannedPercent).toFixed(2));
+      }
+
+      curveSvg.appendChild(svgElement('polyline', {
+        points: points.join(' '),
+        fill: 'none',
+        stroke: '#1e293b',
+        'stroke-width': '3',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }));
+
+      const cutoffX = x(fechaCorte);
+      curveSvg.appendChild(svgElement('line', {
+        x1: cutoffX,
+        y1: chart.top,
+        x2: cutoffX,
+        y2: chart.top + chart.height,
+        stroke: '#047857',
+        'stroke-width': '1.5',
+        'stroke-dasharray': '4 4'
+      }));
+
+      curveSvg.appendChild(svgElement('circle', {
+        cx: cutoffX,
+        cy: y(summary.ejecutado),
+        r: '5.5',
+        fill: '#047857',
+        stroke: '#ffffff',
+        'stroke-width': '2'
+      }));
+
+      curveSvg.appendChild(svgElement('circle', {
+        cx: cutoffX,
+        cy: y(summary.programado),
+        r: '4',
+        fill: '#1e293b'
+      }));
+
+      addSvgText(curveSvg, 'Inicio', chart.left, chart.top + chart.height + 24, { fill: '#64748b', 'font-size': '10', 'text-anchor': 'start' });
+      addSvgText(curveSvg, 'Corte 04/08', cutoffX, chart.top + chart.height + 24, { fill: '#047857', 'font-size': '10', 'font-weight': '700', 'text-anchor': 'middle' });
+      addSvgText(curveSvg, 'Fin programado', chart.left + chart.width, chart.top + chart.height + 24, { fill: '#64748b', 'font-size': '10', 'text-anchor': 'end' });
+      addSvgText(curveSvg, 'Prog. ' + formatPercent(summary.programado), cutoffX + 8, y(summary.programado) - 8, { fill: '#1e293b', 'font-size': '10', 'font-weight': '700' });
+      addSvgText(curveSvg, 'Ejec. ' + formatPercent(summary.ejecutado), cutoffX + 8, y(summary.ejecutado) + 15, { fill: '#047857', 'font-size': '10', 'font-weight': '700' });
+    }
+
+    function getFilteredItems(filter) {
+      if (filter === 'delayed') return datos.filter(function (item) { return item.brecha > 10; });
+      if (filter === 'critical') return datos.filter(function (item) { return item.rutaCritica; });
+      return datos;
+    }
+
+    function render(filter) {
+      const items = getFilteredItems(filter);
+      const summary = calculateSummary(items);
+      const suffix = items.length === 1 ? 'partida' : 'partidas';
+      scopeLabel.textContent = 'Mostrando ' + items.length + ' ' + suffix;
+      renderSummary(summary);
+      renderTable(items);
+      renderCurve(items, summary);
+      filterButtons.forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+      });
+    }
+
+    filterButtons.forEach(function (button) {
+      button.addEventListener('click', function () { render(button.dataset.filter); });
+    });
+
+    render('all');
+  </script>
+</body>
+</html>
+
